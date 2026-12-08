@@ -1,0 +1,8 @@
+# Takedown list: links and accounts whose owners asked not to be downloadable.
+# One entry per line; "#" starts a comment. Changes apply without a restart.
+#
+#   https://www.instagram.com/someone/    a link: blocks it and every page under it
+#   instagram:someone                     an account, by username (also catches links to
+#                                         its single posts). Platform keys: instagram,
+#                                         tiktok, youtube, x, facebook, pinterest, reddit,
+#                                         tumblr, bluesky, vimeo, flickr

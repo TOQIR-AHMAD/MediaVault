@@ -1,0 +1,7 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+httpx>=0.27
+# Scrapers break whenever platforms change their sites: keep these two up to date
+# with:  pip install -U gallery-dl "yt-dlp[default,curl-cffi]"
+gallery-dl>=1.32
+yt-dlp[default,curl-cffi]>=2026.12.6

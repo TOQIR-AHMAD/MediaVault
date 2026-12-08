@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terms &amp; copyright · MediaVault</title>
+  <meta name="description" content="How MediaVault works, what you agree to when you use it, and how to have your content removed.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236d4dfc'/%3E%3Cpath d='M16 7v12m0 0-5-5m5 5 5-5M9 24h14' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
+  <link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/poppins.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11.5m0 0-4.8-4.8M12 15l4.8-4.8"/><path d="M4.5 20h15"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <nav class="menubar" aria-label="Main">
+      <a class="bar-item bar-logo blob" href="/" aria-label="MediaVault home">
+        <span class="logo"><svg class="i"><use href="#i-download"/></svg></span>
+        <span class="brand-name">MediaVault</span>
+      </a>
+      <a class="bar-item bar-lilac blob" href="/">
+        <span class="roll"><span>Back to MediaVault</span><span aria-hidden="true">Back to MediaVault</span></span>
+      </a>
+    </nav>
+  </header>
+
+  <main class="legal">
+    <h1>Terms &amp; copyright</h1>
+
+    <h2>What MediaVault does</h2>
+    <p>MediaVault fetches the photos and videos that a public link already shows to anyone, so you can save them in one go. It doesn't host a library of content: files are prepared when you ask for them and deleted within <span data-site="keep">an hour</span>.</p>
+
+    <h2>Using it</h2>
+    <p>Only download content you own or have permission to save, and follow the rules of the site it comes from. You are responsible for what you download and how you use it.</p>
+
+    <h2>Removing your content</h2>
+    <p>If you own an account or a post and don't want it downloadable here, send us the link to it at <span data-site="contact">the contact address (not set yet)</span>. Once it's on our block list, that link and account can't be loaded on MediaVault anymore.</p>
+
+    <h2>No affiliation</h2>
+    <p>MediaVault isn't affiliated with or endorsed by Instagram, TikTok, YouTube, X, Facebook or any other platform it works with. Their names belong to their owners.</p>
+  </main>
+
+  <footer class="foot">
+    <span>© MediaVault</span>
+    <a href="/">Home</a>
+  </footer>
+
+  <script>
+    // fill in the contact address and how long files are kept (server settings)
+    fetch("/api/site").then((r) => r.json()).then((site) => {
+      if (site.contact_email) {
+        const link = document.createElement("a");
+        link.href = `mailto:${site.contact_email}?subject=${encodeURIComponent("Removal request")}`;
+        link.textContent = site.contact_email;
+        document.querySelector('[data-site="contact"]').replaceChildren(link);
+      }
+      if (site.keep_hours) {
+        const h = site.keep_hours;
+        document.querySelector('[data-site="keep"]').textContent = h === 1 ? "an hour" : `${h} hours`;
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>

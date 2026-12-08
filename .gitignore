@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+data/
+# login cookies are as good as a password: never commit them
+cookies/
+# browser test screenshots
+.playwright-mcp/

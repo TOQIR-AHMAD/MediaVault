@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediaVault: download your favorite media, all at once</title>
+  <meta name="description" content="Paste a social media profile link, browse, select multiple images or reels and download them in bulk.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236d4dfc'/%3E%3Cpath d='M16 7v12m0 0-5-5m5 5 5-5M9 24h14' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>
+    // set the theme before first paint
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+    // entrance animations only run when the visitor hasn't asked for reduced motion
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+  </script>
+  <link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/poppins.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <!-- icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="g-ig" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#feda75"/><stop offset=".3" stop-color="#fa7e1e"/>
+        <stop offset=".55" stop-color="#d62976"/><stop offset=".8" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/>
+      </linearGradient>
+    </defs>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13.5a4.5 4.5 0 0 0 6.4.1l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.4 1.4"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.1l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.4-1.4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11.5m0 0-4.8-4.8M12 15l4.8-4.8"/><path d="M4.5 20h15"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18.5 13.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1h5.5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 15.5-4.5-4.5L7 20"/></symbol>
+    <symbol id="i-reel" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="3.5"/><path d="M3 8.5h18M8 3.5l2.5 5M14 3.5l2.5 5"/><path d="M10 12v5l4.4-2.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.3v7.4l6-3.7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2 4.5 13.5h6.5L10 22l9-11.5h-6.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="b-instagram" viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="url(#g-ig)"/><rect x="6" y="6" width="12" height="12" rx="3.8" fill="none" stroke="#fff" stroke-width="1.9"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="#fff" stroke-width="1.9"/><circle cx="16.4" cy="7.6" r="1" fill="#fff"/></symbol>
+    <symbol id="b-tiktok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#111"/><path d="M13.6 5.8v8a2.7 2.7 0 1 1-2.4-2.7" fill="none" stroke="#25f4ee" stroke-width="2" stroke-linecap="round" transform="translate(-.6 .4)"/><path d="M13.6 5.8v8a2.7 2.7 0 1 1-2.4-2.7M13.6 5.8c.4 1.9 1.7 3.1 3.7 3.3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="b-facebook" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path d="M13.3 19.5v-6.3h2.1l.3-2.5h-2.4V9.2c0-.7.2-1.2 1.2-1.2h1.3V5.8a17 17 0 0 0-1.9-.1c-1.9 0-3.1 1.1-3.1 3.2v1.8H8.7v2.5h2.1v6.3z" fill="#fff"/></symbol>
+    <symbol id="b-youtube" viewBox="0 0 24 24"><rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="#ff0033"/><path d="M9.8 8.7v6.6l5.6-3.3z" fill="#fff"/></symbol>
+    <symbol id="b-x" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="6" fill="#000"/><path d="M6.3 6.2h3.5l7.9 11.6h-3.5z" fill="#fff"/><path d="M8 7.1h1.2l6.6 9.8h-1.2z" fill="#000"/><path d="M6.6 17.8 11 12.9M13 10.9l4.4-4.7" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="b-pinterest" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#e60023"/><path d="M12.4 5.3c-3.8 0-5.8 2.7-5.8 5 0 1.4.5 2.6 1.7 3.1.2.1.4 0 .4-.2l.2-.7c.1-.2 0-.3-.1-.5-.3-.4-.5-.9-.5-1.6 0-2.1 1.6-3.9 4.1-3.9 2.2 0 3.5 1.4 3.5 3.2 0 2.4-1.1 4.4-2.7 4.4-.9 0-1.5-.7-1.3-1.6.2-1.1.7-2.2.7-3 0-.7-.4-1.2-1.1-1.2-.9 0-1.6.9-1.6 2.2 0 .8.3 1.3.3 1.3l-1.1 4.6c-.3 1.4 0 3 0 3.2 0 .1.1.1.2 0 .1-.1 1.1-1.4 1.5-2.7l.6-2.3c.3.6 1.2 1.1 2.1 1.1 2.8 0 4.7-2.5 4.7-6 0-2.6-2.2-5.1-5.6-5.1z" fill="#fff"/></symbol>
+    <symbol id="b-reddit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ff4500"/><circle cx="6.6" cy="11" r="1.5" fill="#fff"/><circle cx="17.4" cy="11" r="1.5" fill="#fff"/><ellipse cx="12" cy="13.8" rx="6" ry="4.1" fill="#fff"/><circle cx="9.6" cy="13.2" r="1.05" fill="#ff4500"/><circle cx="14.4" cy="13.2" r="1.05" fill="#ff4500"/><path d="M9.7 15.8c1.4.8 3.2.8 4.6 0" stroke="#ff4500" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="m12 9.7 1-3.7 2.7.6" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.3" cy="6.7" r="1.15" fill="#fff"/></symbol>
+    <symbol id="b-tumblr" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="6" fill="#001935"/><path d="M10.3 5.6h2.3v3h2.8v2.2h-2.8v3.5c0 .9.4 1.4 1.3 1.4.5 0 1-.1 1.5-.4v2.2c-.6.3-1.3.5-2.3.5-2 0-2.9-1.2-2.9-3.2v-4H8.6V8.7c1-.3 1.6-1.3 1.7-3.1z" fill="#fff"/></symbol>
+    <symbol id="b-bluesky" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="6" fill="#1185fe"/><path d="M12 12.6c-.8-1.6-3-4.4-5-5.9-.9-.6-1.9-.8-1.9.9 0 .3.2 2.8.3 3.2.4 1.5 2 1.9 3.4 1.6-2.5.4-3.1 1.8-1.8 3.2 2.6 2.7 3.7-.7 4-1.5l.1-.2.1.2c.3.8 1.4 4.2 4 1.5 1.3-1.4.7-2.8-1.8-3.2 1.4.3 3-.1 3.4-1.6.1-.4.3-2.9.3-3.2 0-1.7-1.1-1.5-1.9-.9-2 1.5-4.3 4.3-5.2 5.9z" fill="#fff"/></symbol>
+    <symbol id="b-vimeo" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="6" fill="#1ab7ea"/><path d="M18.4 9c-.1 1.3-1 3-2.7 5.1-1.8 2.3-3.2 3.4-4.4 3.4-.8 0-1.4-.7-1.9-2.1l-1-3.7c-.4-1.4-.8-2.1-1.2-2.1-.1 0-.4.2-1 .6l-.6-.8 1.9-1.7c.8-.7 1.5-1.1 1.9-1.1 1-.1 1.6.6 1.9 2.1.3 1.7.5 2.7.6 3.1.3 1.3.6 2 1 2 .3 0 .7-.4 1.3-1.3.6-.9.9-1.6.9-2 .1-.8-.2-1.2-.9-1.2-.3 0-.7.1-1 .2.7-2.2 1.9-3.2 3.7-3.2 1.3 0 2 .9 1.9 2.6z" fill="#fff"/></symbol>
+    <symbol id="b-flickr" viewBox="0 0 24 24"><circle cx="6.8" cy="12" r="4.6" fill="#0063dc"/><circle cx="17.2" cy="12" r="4.6" fill="#ff0084"/></symbol>
+  </svg>
+
+  <div class="bg" aria-hidden="true"><span class="bg-blob b1"></span><span class="bg-blob b2"></span><span class="bg-blob b3"></span></div>
+
+  <header class="topbar">
+    <nav class="menubar" aria-label="Main">
+      <a class="bar-item bar-logo blob" href="/" aria-label="MediaVault home" style="--n:0">
+        <span class="logo"><svg class="i"><use href="#i-download"/></svg></span>
+        <span class="brand-name">MediaVault</span>
+      </a>
+      <!-- wide screens: links and the theme switch sit right in the bar -->
+      <a class="bar-item bar-link blob" href="#platforms" style="--n:1">
+        <span class="roll"><span>Supported Platforms</span><span aria-hidden="true">Supported Platforms</span></span>
+      </a>
+      <a class="bar-item bar-link blob" href="#faq" style="--n:2">
+        <span class="roll"><span>FAQ</span><span aria-hidden="true">FAQ</span></span>
+      </a>
+      <button id="theme-bar" class="bar-item bar-icon theme-toggle blob" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" style="--n:3">
+        <svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <!-- narrow screens: the same links live in the menu -->
+      <button id="menu-btn" class="bar-item bar-menu blob" type="button" aria-expanded="false" aria-controls="menu-panel" style="--n:1">
+        <span class="burger" aria-hidden="true"><i></i><i></i></span>
+        <span class="roll"><span>Menu</span><span aria-hidden="true">Menu</span></span>
+      </button>
+      <div class="history-wrap">
+        <button id="history-btn" class="bar-item bar-mint blob" type="button" aria-expanded="false" aria-controls="history" style="--n:4">
+          <span class="roll"><span>History</span><span aria-hidden="true">History</span></span>
+        </button>
+        <div id="history" class="history-pop" hidden>
+          <div class="hp-head">
+            <strong>Recent links</strong>
+            <button id="history-clear" class="text-btn" type="button">Clear</button>
+          </div>
+          <ul id="history-list" data-lenis-prevent></ul>
+          <p id="history-empty" class="hp-empty">Links you fetch will show up here.</p>
+        </div>
+      </div>
+      <a id="get-started" class="bar-item bar-lilac blob" href="#form" style="--n:5">
+        <span class="roll"><span>Get Started</span><span aria-hidden="true">Get Started</span></span>
+      </a>
+
+      <div id="menu-panel" class="menu-panel" hidden>
+        <a class="menu-link" href="#platforms">Supported Platforms <span aria-hidden="true">→</span></a>
+        <a class="menu-link" href="#faq">FAQ <span aria-hidden="true">→</span></a>
+        <button id="theme" class="menu-link theme-toggle" type="button">
+          <span id="theme-label">Dark mode</span>
+          <svg class="i sun"><use href="#i-sun"/></svg><svg class="i moon"><use href="#i-moon"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+  <div id="overlay" class="overlay" hidden></div>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy" data-reveal>
+        <h1>Download your favorite <span class="ticker"><span class="ticker-word">media,</span></span><br> <span class="accent">all at once.</span></h1>
+        <p class="lead">Paste a social media profile link, browse, select multiple images or reels and download them in bulk.</p>
+
+        <form id="form" class="search" autocomplete="off">
+          <svg class="i search-ico" aria-hidden="true"><use href="#i-link"/></svg>
+          <label class="sr-only" for="url">Profile, reel or post link</label>
+          <input id="url" name="url" type="text" inputmode="url" spellcheck="false"
+                 placeholder="https://www.instagram.com/username/" required>
+          <label class="sr-only" for="limit" id="limit-label">How many items to load</label>
+          <select id="limit" title="How many items to load from a profile">
+            <option value="25">25 items</option>
+            <option value="50" selected>50 items</option>
+            <option value="100">100 items</option>
+            <option value="200">200 items</option>
+            <option value="100000">Max</option>
+          </select>
+          <button id="go" class="btn primary" type="submit">
+            <svg class="i"><use href="#i-search"/></svg> Fetch Media
+          </button>
+        </form>
+        <p id="hint" class="hint" aria-live="polite"></p>
+
+        <ul class="brands" aria-label="Popular platforms">
+          <li style="--tint:#e1306c"><svg class="b"><use href="#b-instagram"/></svg> Instagram</li>
+          <li style="--tint:#25c8e8"><svg class="b"><use href="#b-tiktok"/></svg> TikTok</li>
+          <li style="--tint:#1877f2"><svg class="b"><use href="#b-facebook"/></svg> Facebook</li>
+          <li style="--tint:#ff0033"><svg class="b"><use href="#b-youtube"/></svg> YouTube</li>
+          <li class="more"><a class="blob" href="#platforms">and more…</a></li>
+        </ul>
+      </div>
+
+      <!-- "Social Media Customers" by Web Hub, from LottieFiles (free under the Lottie Simple
+           License), played by lottie-web. app.js loads it once the hero is on screen. -->
+      <div class="hero-art" aria-hidden="true" data-reveal>
+        <div id="hero-anim" class="hero-anim"></div>
+      </div>
+    </section>
+
+    <section id="status" class="status card-box" hidden aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <div>
+        <strong id="status-text">Fetching media…</strong>
+        <span id="status-sub" class="muted"></span>
+      </div>
+      <button id="cancel" class="btn soft sm" type="button">Cancel</button>
+    </section>
+
+    <div id="error" class="alert error" role="alert" hidden></div>
+    <div id="warn" class="alert warn" hidden></div>
+
+    <!-- one post / reel / video -->
+    <section id="post" class="panel post" hidden>
+      <div class="post-media">
+        <img id="post-img" alt="">
+        <span id="post-ph" class="ph" hidden></span>
+        <span id="post-badge" class="chip-dark"></span>
+      </div>
+      <div class="post-info">
+        <div id="post-kicker" class="eyebrow sm"></div>
+        <h2 id="post-author"></h2>
+        <ul id="post-facts" class="facts"></ul>
+        <ul id="post-stats" class="stats"></ul>
+        <div class="caption-wrap">
+          <p id="post-caption" class="caption"></p>
+          <button id="caption-more" class="text-btn" type="button" hidden>Show more</button>
+        </div>
+        <div id="post-actions" class="post-actions">
+          <button id="post-download" class="btn lilac lg blob" type="button">
+            <svg class="i"><use href="#i-download"/></svg>
+            <span class="roll"><span>Download</span><span aria-hidden="true">Download</span></span>
+          </button>
+          <a id="post-open" class="btn soft lg" target="_blank" rel="noopener noreferrer">
+            <svg class="i"><use href="#i-external"/></svg> Open original
+          </a>
+        </div>
+        <div id="post-job" class="job" hidden>
+          <div class="progress"><div class="progress-fill"></div></div>
+          <span class="job-text"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- many items -->
+    <section id="results" class="panel results" hidden>
+      <div class="results-main">
+        <div class="profile-row">
+          <div class="avatar"><img id="avatar-img" alt="" hidden><span id="avatar-letter"></span></div>
+          <div class="profile-text">
+            <div class="pname">
+              <h2 id="results-title"></h2>
+              <a id="profile-link" target="_blank" rel="noopener noreferrer" aria-label="Open profile">
+                <svg class="i"><use href="#i-external"/></svg>
+              </a>
+            </div>
+            <div id="results-sub" class="muted"></div>
+          </div>
+          <div class="filters" role="tablist" aria-label="Filter">
+            <button role="tab" data-filter="all" aria-selected="true"><span>All (<b>0</b>)</span></button>
+            <button role="tab" data-filter="image" aria-selected="false"><svg class="i"><use href="#i-image"/></svg><span>Images (<b>0</b>)</span></button>
+            <button role="tab" data-filter="reel" aria-selected="false"><svg class="i"><use href="#i-reel"/></svg><span>Reels (<b>0</b>)</span></button>
+            <button role="tab" data-filter="video" aria-selected="false"><svg class="i"><use href="#i-play"/></svg><span>Videos (<b>0</b>)</span></button>
+          </div>
+        </div>
+        <div id="grid" class="grid"></div>
+        <p id="empty-filter" class="muted center" hidden>Nothing of this type here.</p>
+        <p id="more-note" class="muted center small" hidden></p>
+      </div>
+
+      <aside class="side" aria-label="Download queue">
+        <label class="side-card selall">
+          <input id="select-all" type="checkbox">
+          <span class="box" aria-hidden="true"></span>
+          <span class="selall-text">Select All</span>
+        </label>
+        <div class="side-card queue">
+          <h3><svg class="i bolt"><use href="#i-bolt"/></svg> Download Queue</h3>
+          <div class="queue-sum">
+            <div id="queue-stack" class="stack"></div>
+            <div>
+              <strong id="sel-count">0 items selected</strong>
+              <span id="sel-size" class="muted"></span>
+            </div>
+          </div>
+          <div id="queue-actions" class="queue-actions">
+            <button id="download-zip" class="btn lilac lg block blob" type="button">
+              <svg class="i"><use href="#i-download"/></svg>
+              <span class="roll"><span>Download Selected as ZIP</span><span aria-hidden="true">Download Selected as ZIP</span></span>
+              <span class="short-label" aria-hidden="true">ZIP</span>
+            </button>
+            <div class="or"><span>or</span></div>
+            <button id="download-each" class="btn soft block" type="button" aria-label="Download Individually">
+              <svg class="i"><use href="#i-download"/></svg> <span>Download Individually</span>
+            </button>
+            <button id="clear" class="btn soft block" type="button" aria-label="Clear Selection">
+              <svg class="i"><use href="#i-trash"/></svg> <span>Clear Selection</span>
+            </button>
+          </div>
+          <div id="queue-job" class="job" hidden>
+            <div class="progress"><div class="progress-fill"></div></div>
+            <span class="job-text"></span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="platforms" class="section">
+      <h2><span class="dim">Supported</span> platforms</h2>
+      <p class="muted">Paste a profile link to see everything, or a single post, reel or video link to see just that one.</p>
+      <ul id="platform-list" class="platform-list"></ul>
+    </section>
+
+    <section id="faq" class="section faq">
+      <h2><span class="dim">Frequently asked</span> questions</h2>
+      <details>
+        <summary>How does it work?</summary>
+        <p>Paste a link to a profile, then press Fetch Media. You'll see its photos, reels and videos. Tick the ones you want and download them as one ZIP, or one by one.</p>
+      </details>
+      <details>
+        <summary>Can I paste a link to just one post or reel?</summary>
+        <p>Yes. A single post, reel or video link shows that item's details (author, date, caption, views, likes) with a download button. Posts with several photos let you pick which ones to save.</p>
+      </details>
+      <details>
+        <summary>What works on Instagram, X and Facebook?</summary>
+        <p>Single public posts: reels and video posts on Instagram, video posts on X, and videos and reels on Facebook. Paste the link to the post itself. Whole profiles, private accounts and photo posts on Instagram and X are only shown to logged-in visitors, so those can't be loaded here.</p>
+      </details>
+      <details>
+        <summary>Do you keep my files?</summary>
+        <p>No. Downloads are prepared on the server and deleted automatically after one hour. Recent links in History are saved only in your own browser.</p>
+      </details>
+      <details>
+        <summary>Why do some items fail?</summary>
+        <p>Sites sometimes block or rate-limit requests. Wait a few minutes and try again, or load fewer items at a time.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>© MediaVault</span>
+    <a href="/terms.html">Terms &amp; copyright</a>
+  </footer>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="/vendor/lenis.min.js" defer></script>
+  <script src="/vendor/lottie_light.min.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>
